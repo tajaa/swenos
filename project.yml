@@ -1,0 +1,37 @@
+name: SleepMachine
+
+options:
+  bundleIdPrefix: com.sleepmachine
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  SleepMachine:
+    type: application
+    platform: iOS
+
+    sources:
+      - SleepMachine
+
+    resources:
+      - SleepMachine/Configuration.storekit
+
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.sleepmachine.app
+      INFOPLIST_FILE: Info.plist
+      TARGETED_DEVICE_FAMILY: 1,2
+      SWIFT_VERSION: 5.0
+      MARKETING_VERSION: "1.0"
+      CURRENT_PROJECT_VERSION: 1
+      ENABLE_PREVIEWS: YES
+
+    entitlements:
+      path: SleepMachine.entitlements
+      properties:
+        com.apple.developer.in-app-payments: true
+        com.apple.developer.ubiquity-kvstore-identifier: $(AppIdentifierPrefix)$(CFBundleIdentifier)
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.$(CFBundleIdentifier)
+
+    scheme:
+      testTargets: []

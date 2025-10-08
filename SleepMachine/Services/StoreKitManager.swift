@@ -72,7 +72,7 @@ class StoreKitManager: ObservableObject {
                 let transaction = try checkVerified(verification)
 
                 // Notify premium manager
-                await PremiumManager.shared.updatePremiumStatus(isPremium: true)
+                PremiumManager.shared.updatePremiumStatus(isPremium: true)
 
                 // Finish the transaction
                 await transaction.finish()
@@ -121,7 +121,7 @@ class StoreKitManager: ObservableObject {
                 }
             }
 
-            await PremiumManager.shared.updatePremiumStatus(isPremium: hasPremium)
+            PremiumManager.shared.updatePremiumStatus(isPremium: hasPremium)
 
             if hasPremium {
                 purchaseState = .restored
@@ -145,7 +145,7 @@ class StoreKitManager: ObservableObject {
                     let transaction = try self.checkVerified(result)
 
                     // Update premium status
-                    await PremiumManager.shared.updatePremiumStatus(isPremium: true)
+                    PremiumManager.shared.updatePremiumStatus(isPremium: true)
 
                     // Finish the transaction
                     await transaction.finish()
@@ -157,7 +157,7 @@ class StoreKitManager: ObservableObject {
     }
 
     // Verify transaction
-    private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
+    nonisolated func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
         switch result {
         case .unverified:
             throw PurchaseError.failedVerification

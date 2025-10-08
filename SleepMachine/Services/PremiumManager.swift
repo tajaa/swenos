@@ -1,7 +1,6 @@
 import Foundation
 import StoreKit
 
-@MainActor
 class PremiumManager: ObservableObject {
     static let shared = PremiumManager()
 
@@ -17,10 +16,8 @@ class PremiumManager: ObservableObject {
 
     // Check premium status on app launch
     func checkPremiumStatus() async {
-        isCheckingStatus = true
-
-        defer {
-            isCheckingStatus = false
+        await MainActor.run {
+            isCheckingStatus = true
         }
 
         // Check for valid transactions
@@ -37,17 +34,25 @@ class PremiumManager: ObservableObject {
         }
 
         updatePremiumStatus(isPremium: hasPremium)
+
+        await MainActor.run {
+            isCheckingStatus = false
+        }
     }
 
     // Update premium status
     func updatePremiumStatus(isPremium: Bool) {
-        self.isPremium = isPremium
-        UserDefaults.standard.set(isPremium, forKey: premiumStatusKey)
+        Task { @MainActor in
+            self.isPremium = isPremium
+            UserDefaults.standard.set(isPremium, forKey: premiumStatusKey)
 
-        // Sync to iCloud
-        iCloudSyncManager.shared.syncPremiumStatus(isPremium: isPremium)
+            print("✅ Premium status: \(isPremium ? "Active" : "Not Active")")
+        }
 
-        print("✅ Premium status: \(isPremium ? "Active" : "Not Active")")
+        // Sync to iCloud (can happen async in background)
+        Task { @MainActor in
+            iCloudSyncManager.shared.syncPremiumStatus(isPremium: isPremium)
+        }
     }
 
     // Check if a sound can be played
@@ -75,16 +80,4 @@ enum PremiumFeature {
     case soundMixing
     case extendedTimer
     case fadeControls
-}
-
-// Extension to make checkVerified accessible to PremiumManager
-extension StoreKitManager {
-    func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
-        switch result {
-        case .unverified:
-            throw PurchaseError.failedVerification
-        case .verified(let safe):
-            return safe
-        }
-    }
 }

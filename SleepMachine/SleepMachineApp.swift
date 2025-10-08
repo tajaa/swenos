@@ -5,7 +5,7 @@ struct SleepMachineApp: App {
     @StateObject private var audioManager = AudioManager.shared
     @StateObject private var premiumManager = PremiumManager.shared
     @StateObject private var storeKitManager = StoreKitManager.shared
-    @StateObject private var iCloudSyncManager = iCloudSyncManager.shared
+    @StateObject private var cloudSyncManager = iCloudSyncManager.shared
 
     init() {
         // Configure audio session for background playback
@@ -18,12 +18,12 @@ struct SleepMachineApp: App {
                 .environmentObject(audioManager)
                 .environmentObject(premiumManager)
                 .environmentObject(storeKitManager)
-                .environmentObject(iCloudSyncManager)
+                .environmentObject(cloudSyncManager)
                 .task {
                     // Initialize managers on app launch
                     await premiumManager.checkPremiumStatus()
                     await storeKitManager.loadProducts()
-                    iCloudSyncManager.startObserving()
+                    cloudSyncManager.startObserving()
                 }
         }
     }

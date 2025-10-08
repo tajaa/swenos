@@ -12,6 +12,9 @@ xcuserdata/
 ## compatibility with Xcode 3 and earlier (ignoring not required starting Xcode 4)
 build/
 DerivedData/
+
+## Quick build script output
+*.app
 *.moved-aside
 *.pbxuser
 !default.pbxuser
@@ -91,3 +94,7 @@ iOSInjectionProject/
 
 # Mac OS
 .DS_Store
+
+# XcodeGen - project can be regenerated from project.yml
+*.xcodeproj
+SleepMachine.entitlements

@@ -254,12 +254,24 @@ class AudioManager: NSObject, ObservableObject {
     }
 
     private func scheduleLoopingBuffer(playerNode: AVAudioPlayerNode, audioFile: AVAudioFile) {
-        guard let buffer = try? AVAudioPCMBuffer(contentsOf: audioFile.url) else {
+        // Create buffer with correct format and capacity
+        guard let buffer = AVAudioPCMBuffer(
+            pcmFormat: audioFile.processingFormat,
+            frameCapacity: UInt32(audioFile.length)
+        ) else {
             print("❌ Failed to create buffer")
             return
         }
 
-        // Schedule buffer with completion handler to loop
+        // Read audio file into buffer
+        do {
+            try audioFile.read(into: buffer)
+        } catch {
+            print("❌ Failed to read audio file: \(error)")
+            return
+        }
+
+        // Schedule buffer with looping
         playerNode.scheduleBuffer(buffer, at: nil, options: .loops)
     }
 
