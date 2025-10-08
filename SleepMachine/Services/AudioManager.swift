@@ -50,6 +50,11 @@ class AudioManager: NSObject, ObservableObject {
         setupAudioForSound(activeSound)
         playbackState.status = .playing
 
+        // Auto-start 5-minute timer if not already active
+        if !isTimerActive {
+            startTimer(duration: 300) // 5 minutes
+        }
+
         // Sync to iCloud
         iCloudSyncManager.shared.syncPlaybackState(sounds: playbackState.activeSounds)
     }

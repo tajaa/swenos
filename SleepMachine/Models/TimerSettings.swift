@@ -36,11 +36,14 @@ struct TimerSettings: Codable {
         let remaining = timeRemaining
         let hours = Int(remaining) / 3600
         let minutes = (Int(remaining) % 3600) / 60
+        let seconds = Int(remaining) % 60
 
         if hours > 0 {
-            return "\(hours)h \(minutes)m"
+            return "\(hours)h \(minutes)m \(seconds)s"
+        } else if minutes > 0 {
+            return "\(minutes)m \(seconds)s"
         } else {
-            return "\(minutes)m"
+            return "\(seconds)s"
         }
     }
 

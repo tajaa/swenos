@@ -7,7 +7,7 @@ class PlayerViewModel: ObservableObject {
     @Published var showTimerPicker = false
     @Published var showPremiumUpsell = false
 
-    private let audioManager = AudioManager.shared
+    @ObservedObject private var audioManager = AudioManager.shared
     private let premiumManager = PremiumManager.shared
 
     var activeSounds: [ActiveSound] {
