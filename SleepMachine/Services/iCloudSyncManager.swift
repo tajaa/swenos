@@ -109,17 +109,12 @@ class iCloudSyncManager: ObservableObject {
     }
 
     func syncTimerSettings(_ settings: TimerSettings) {
-        guard isCloudAvailable else { return }
-
-        cloudStore.set(settings.duration, forKey: CloudKey.timerDuration.rawValue)
-        cloudStore.synchronize()
+        // Timer now tracks elapsed time per session, no need to sync
     }
 
     func getTimerDuration() -> TimeInterval? {
-        guard isCloudAvailable else { return nil }
-
-        let duration = cloudStore.double(forKey: CloudKey.timerDuration.rawValue)
-        return duration > 0 ? duration : nil
+        // Timer starts fresh each session, no need to load from iCloud
+        return nil
     }
 
     func syncPremiumStatus(isPremium: Bool) {

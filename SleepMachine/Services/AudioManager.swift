@@ -182,9 +182,6 @@ class AudioManager: NSObject, ObservableObject {
                     }
                 }
             }
-
-        // Sync to iCloud
-        iCloudSyncManager.shared.syncTimerSettings(playbackState.timerSettings)
     }
 
     func stopTimer() {
