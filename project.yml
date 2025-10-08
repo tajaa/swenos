@@ -15,6 +15,7 @@ targets:
 
     resources:
       - SleepMachine/Configuration.storekit
+      - SleepMachine/Resources
 
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.sleepmachine.app
