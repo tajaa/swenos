@@ -29,7 +29,7 @@ class StoreKitManager: ObservableObject {
         case restored
     }
 
-    private init() {
+    nonisolated private init() {
         // Start listening for transaction updates
         updateListenerTask = listenForTransactions()
     }
@@ -138,7 +138,7 @@ class StoreKitManager: ObservableObject {
     }
 
     // Listen for transaction updates
-    private func listenForTransactions() -> Task<Void, Error> {
+    nonisolated private func listenForTransactions() -> Task<Void, Error> {
         return Task.detached {
             for await result in Transaction.updates {
                 do {
