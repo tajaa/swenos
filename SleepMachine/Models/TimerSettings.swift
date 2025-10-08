@@ -2,41 +2,19 @@ import Foundation
 
 struct TimerSettings: Codable {
     var isEnabled: Bool = false
-    var duration: TimeInterval = 1800 // 30 minutes default
-    var fadeOutDuration: TimeInterval = 60 // 1 minute fade out
-    var endDate: Date?
+    var startDate: Date?
+    var maxDuration: TimeInterval = 300 // 5 minutes for free users
 
-    static let presetDurations: [(String, TimeInterval)] = [
-        ("15 min", 900),
-        ("30 min", 1800),
-        ("45 min", 2700),
-        ("1 hour", 3600),
-        ("1.5 hours", 5400),
-        ("2 hours", 7200),
-        ("3 hours", 10800),
-        ("4 hours", 14400),
-        ("8 hours", 28800),
-    ]
-
-    static let premiumDurations: [(String, TimeInterval)] = [
-        ("5 hours", 18000),
-        ("6 hours", 21600),
-        ("7 hours", 25200),
-        ("8 hours", 28800),
-        ("10 hours", 36000),
-        ("12 hours", 43200),
-    ]
-
-    var timeRemaining: TimeInterval {
-        guard let endDate = endDate, isEnabled else { return 0 }
-        return max(0, endDate.timeIntervalSinceNow)
+    var elapsedTime: TimeInterval {
+        guard let startDate = startDate, isEnabled else { return 0 }
+        return Date().timeIntervalSince(startDate)
     }
 
-    var formattedTimeRemaining: String {
-        let remaining = timeRemaining
-        let hours = Int(remaining) / 3600
-        let minutes = (Int(remaining) % 3600) / 60
-        let seconds = Int(remaining) % 60
+    var formattedElapsedTime: String {
+        let elapsed = elapsedTime
+        let hours = Int(elapsed) / 3600
+        let minutes = (Int(elapsed) % 3600) / 60
+        let seconds = Int(elapsed) % 60
 
         if hours > 0 {
             return "\(hours)h \(minutes)m \(seconds)s"
@@ -47,13 +25,17 @@ struct TimerSettings: Codable {
         }
     }
 
+    var hasReachedLimit: Bool {
+        return elapsedTime >= maxDuration
+    }
+
     mutating func start() {
         isEnabled = true
-        endDate = Date().addingTimeInterval(duration)
+        startDate = Date()
     }
 
     mutating func stop() {
         isEnabled = false
-        endDate = nil
+        startDate = nil
     }
 }

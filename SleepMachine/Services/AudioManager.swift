@@ -8,6 +8,7 @@ class AudioManager: NSObject, ObservableObject {
 
     @Published var playbackState = PlaybackState()
     @Published var isTimerActive = false
+    @Published var shouldShowPremiumUpsell = false
 
     private var audioEngine = AVAudioEngine()
     private var playerNodes: [UUID: AVAudioPlayerNode] = [:]
@@ -50,9 +51,9 @@ class AudioManager: NSObject, ObservableObject {
         setupAudioForSound(activeSound)
         playbackState.status = .playing
 
-        // Auto-start 5-minute timer if not already active
+        // Start elapsed time timer if not already active
         if !isTimerActive {
-            startTimer(duration: 300) // 5 minutes
+            startElapsedTimer()
         }
 
         // Sync to iCloud
@@ -163,20 +164,21 @@ class AudioManager: NSObject, ObservableObject {
 
     // MARK: - Timer
 
-    func startTimer(duration: TimeInterval) {
-        playbackState.timerSettings.duration = duration
+    func startElapsedTimer() {
         playbackState.timerSettings.start()
         isTimerActive = true
 
-        // Schedule timer completion
+        // Check elapsed time every second
         timerCancellable = Timer.publish(every: 1.0, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
                 guard let self = self else { return }
 
-                if self.playbackState.timerSettings.timeRemaining <= 0 {
+                // Check if free tier time limit reached (5 minutes)
+                if self.playbackState.timerSettings.hasReachedLimit &&
+                   !PremiumManager.shared.isPremium {
                     Task { @MainActor in
-                        await self.handleTimerCompletion()
+                        self.handleTimeLimitReached()
                     }
                 }
             }
@@ -190,35 +192,11 @@ class AudioManager: NSObject, ObservableObject {
         isTimerActive = false
         timerCancellable?.cancel()
         timerCancellable = nil
-        fadeOutTask?.cancel()
     }
 
-    private func handleTimerCompletion() async {
-        let fadeOutDuration = playbackState.timerSettings.fadeOutDuration
-
-        if PremiumManager.shared.canAccessFeature(.fadeControls) && fadeOutDuration > 0 {
-            await fadeOutAndStop(duration: fadeOutDuration)
-        } else {
-            stopAll()
-        }
-
-        stopTimer()
-    }
-
-    private func fadeOutAndStop(duration: TimeInterval) async {
-        let steps = 50
-        let stepDuration = duration / Double(steps)
-        let initialVolume = playbackState.masterVolume
-
-        for step in 0..<steps {
-            let volume = initialVolume * Float(steps - step) / Float(steps)
-            updateMasterVolume(volume)
-
-            try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
-        }
-
+    private func handleTimeLimitReached() {
         stopAll()
-        updateMasterVolume(initialVolume) // Restore volume
+        shouldShowPremiumUpsell = true
     }
 
     // MARK: - Private Methods

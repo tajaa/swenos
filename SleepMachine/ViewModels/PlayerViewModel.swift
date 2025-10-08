@@ -4,7 +4,6 @@ import Combine
 
 @MainActor
 class PlayerViewModel: ObservableObject {
-    @Published var showTimerPicker = false
     @Published var showPremiumUpsell = false
 
     @ObservedObject private var audioManager = AudioManager.shared
@@ -32,6 +31,10 @@ class PlayerViewModel: ObservableObject {
 
     var canMixSounds: Bool {
         premiumManager.canAccessFeature(.soundMixing)
+    }
+
+    var isPremium: Bool {
+        premiumManager.isPremium
     }
 
     // MARK: - Playback controls
@@ -62,30 +65,7 @@ class PlayerViewModel: ObservableObject {
 
     // MARK: - Timer controls
 
-    func startTimer(duration: TimeInterval) {
-        // Check if extended timer is premium
-        if duration > 7200 && !premiumManager.canAccessFeature(.extendedTimer) {
-            showPremiumUpsell = true
-            return
-        }
-
-        audioManager.startTimer(duration: duration)
-    }
-
     func stopTimer() {
         audioManager.stopTimer()
-    }
-
-    // MARK: - Formatting
-
-    func formatDuration(_ duration: TimeInterval) -> String {
-        let hours = Int(duration) / 3600
-        let minutes = (Int(duration) % 3600) / 60
-
-        if hours > 0 {
-            return "\(hours)h \(minutes)m"
-        } else {
-            return "\(minutes)m"
-        }
     }
 }

@@ -15,13 +15,14 @@ struct PlayerView: View {
                 }
             }
             .navigationTitle("Now Playing")
-            .sheet(isPresented: $viewModel.showTimerPicker) {
-                TimerPickerView { duration in
-                    viewModel.startTimer(duration: duration)
-                }
-            }
             .sheet(isPresented: $viewModel.showPremiumUpsell) {
                 PremiumUpsellView()
+            }
+            .onChange(of: audioManager.shouldShowPremiumUpsell) { shouldShow in
+                if shouldShow {
+                    viewModel.showPremiumUpsell = true
+                    audioManager.shouldShowPremiumUpsell = false // Reset
+                }
             }
         }
     }
@@ -136,7 +137,7 @@ struct PlayerView: View {
     private var timerSection: some View {
         VStack(spacing: 16) {
             HStack {
-                Text("Sleep Timer")
+                Text("Listening Time")
                     .font(.headline)
                 Spacer()
             }
@@ -144,19 +145,9 @@ struct PlayerView: View {
             if viewModel.isTimerActive {
                 activeTimerView
             } else {
-                Button(action: {
-                    viewModel.showTimerPicker = true
-                }) {
-                    HStack {
-                        Image(systemName: "timer")
-                        Text("Set Timer")
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.blue)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
-                }
+                Text("Timer will start when you play a sound")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
             }
         }
     }
@@ -164,29 +155,31 @@ struct PlayerView: View {
     private var activeTimerView: some View {
         VStack(spacing: 12) {
             HStack {
-                Image(systemName: "timer")
+                Image(systemName: "clock")
                     .foregroundColor(.blue)
-                Text(viewModel.timerSettings.formattedTimeRemaining)
+                Text(viewModel.timerSettings.formattedElapsedTime)
                     .font(.title2)
                     .fontWeight(.semibold)
+                    .monospacedDigit()
                 Spacer()
+
+                if !viewModel.isPremium {
+                    Text("5m limit")
+                        .font(.caption)
+                        .foregroundColor(.orange)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(
+                            Capsule()
+                                .fill(Color.orange.opacity(0.2))
+                        )
+                }
             }
             .padding()
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Color.blue.opacity(0.1))
             )
-
-            Button(action: {
-                viewModel.stopTimer()
-            }) {
-                Text("Cancel Timer")
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.red.opacity(0.2))
-                    .foregroundColor(.red)
-                    .cornerRadius(12)
-            }
         }
     }
 }
