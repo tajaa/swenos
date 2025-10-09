@@ -6,10 +6,16 @@ struct SleepMachineApp: App {
     @StateObject private var premiumManager = PremiumManager.shared
     @StateObject private var storeKitManager = StoreKitManager.shared
     @StateObject private var cloudSyncManager = iCloudSyncManager.shared
+    // TODO: Uncomment after adding RevenueCat files to Xcode project
+    // @StateObject private var revenueCatManager = RevenueCatManager.shared
 
     init() {
         // Configure audio session for background playback
         AudioManager.shared.configureAudioSession()
+
+        // TODO: Uncomment after adding RevenueCat files to Xcode project
+        // Configure RevenueCat SDK
+        // RevenueCatManager.shared.configure()
     }
 
     var body: some Scene {
@@ -19,6 +25,8 @@ struct SleepMachineApp: App {
                 .environmentObject(premiumManager)
                 .environmentObject(storeKitManager)
                 .environmentObject(cloudSyncManager)
+                // TODO: Uncomment after adding RevenueCat files to Xcode project
+                // .environmentObject(revenueCatManager)
                 .task {
                     // Initialize managers on app launch
                     await premiumManager.checkPremiumStatus()
