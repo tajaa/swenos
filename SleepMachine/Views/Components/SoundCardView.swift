@@ -14,7 +14,7 @@ struct SoundCardView: View {
                 // Icon and premium badge
                 ZStack(alignment: .topTrailing) {
                     Circle()
-                        .fill(isPlaying ? Color.blue.opacity(0.15) : Material.ultraThinMaterial)
+                        .fill(isPlaying ? AnyShapeStyle(Color.blue.opacity(0.15)) : AnyShapeStyle(Material.ultraThinMaterial))
                         .frame(width: 80, height: 80)
                         .overlay(
                             Image(systemName: sound.category.icon)
