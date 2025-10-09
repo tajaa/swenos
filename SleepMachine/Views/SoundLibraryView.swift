@@ -42,6 +42,7 @@ struct SoundLibraryView: View {
                 .padding(.top)
             }
             .navigationTitle("Sleep Sounds")
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if !premiumManager.isPremium {
@@ -52,8 +53,7 @@ struct SoundLibraryView: View {
                                 Image(systemName: "crown.fill")
                                 Text("Premium")
                             }
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(.yellow)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
@@ -138,10 +138,9 @@ struct CategoryChip: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.caption)
+                    .font(.system(size: 13, design: .rounded))
                 Text(title)
-                    .font(.subheadline)
-                    .fontWeight(isSelected ? .semibold : .regular)
+                    .font(.system(size: 15, weight: isSelected ? .semibold : .medium, design: .rounded))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)

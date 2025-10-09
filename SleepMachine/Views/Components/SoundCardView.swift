@@ -34,8 +34,7 @@ struct SoundCardView: View {
 
                 // Sound name
                 Text(sound.name)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .foregroundColor(.primary)

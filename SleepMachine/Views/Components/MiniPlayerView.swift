@@ -36,17 +36,16 @@ struct MiniPlayerView: View {
 
                         VStack(alignment: .leading, spacing: 3) {
                             Text(displayText)
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
 
                             if audioManager.playbackState.timerSettings.isSleepTimerActive {
                                 HStack(spacing: 4) {
                                     Image(systemName: "moon.zzz.fill")
-                                        .font(.caption2)
+                                        .font(.system(size: 10, design: .rounded))
                                     Text(audioManager.playbackState.timerSettings.formattedSleepTimerRemaining)
-                                        .font(.caption)
+                                        .font(.system(size: 12, weight: .medium, design: .rounded))
                                         .monospacedDigit()
                                 }
                                 .foregroundColor(.secondary)

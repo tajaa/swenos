@@ -9,15 +9,14 @@ struct VolumeControlView: View {
         VStack(spacing: 10) {
             HStack {
                 Image(systemName: icon)
-                    .font(.caption)
+                    .font(.system(size: 12, design: .rounded))
                     .foregroundColor(.secondary)
                 Text(title)
-                    .font(.subheadline)
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
                     .foregroundColor(.secondary)
                 Spacer()
                 Text("\(Int(volume * 100))%")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundColor(.secondary)
             }
 
@@ -59,8 +58,7 @@ struct CompactVolumeControl: View {
                 .foregroundColor(.secondary)
 
             Text("\(Int(volume * 100))%")
-                .font(.caption)
-                .fontWeight(.medium)
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundColor(.secondary)
                 .frame(width: 42)
         }

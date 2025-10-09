@@ -34,11 +34,10 @@ struct PlayerView: View {
                 .foregroundColor(.gray)
 
             Text("No sounds playing")
-                .font(.title2)
-                .fontWeight(.semibold)
+                .font(.system(size: 24, weight: .bold, design: .rounded))
 
             Text("Select a sound from the library to start")
-                .font(.subheadline)
+                .font(.system(size: 16, weight: .medium, design: .rounded))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -68,14 +67,14 @@ struct PlayerView: View {
         VStack(spacing: 16) {
             HStack {
                 Text("Playing")
-                    .font(.headline)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
                 Spacer()
                 if viewModel.activeSounds.count > 1 {
                     HStack(spacing: 4) {
                         Image(systemName: "crown.fill")
-                            .font(.caption)
+                            .font(.system(size: 11, design: .rounded))
                         Text("Mixing")
-                            .font(.caption)
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
                     }
                     .foregroundColor(.yellow)
                     .padding(.horizontal, 8)
@@ -104,7 +103,7 @@ struct PlayerView: View {
     private var masterVolumeSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Master Volume")
-                .font(.headline)
+                .font(.system(size: 20, weight: .bold, design: .rounded))
 
             CompactVolumeControl(volume: Binding(
                 get: { viewModel.masterVolume },
@@ -140,7 +139,7 @@ struct PlayerView: View {
                 Image(systemName: "moon.zzz.fill")
                     .foregroundColor(.purple)
                 Text("Sleep Timer")
-                    .font(.headline)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
                 Spacer()
             }
 
@@ -160,7 +159,7 @@ struct PlayerView: View {
     private var sleepTimerPicker: some View {
         VStack(spacing: 16) {
             Text("Stop playback after:")
-                .font(.subheadline)
+                .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundColor(.secondary)
 
             HStack(spacing: 10) {
@@ -170,10 +169,9 @@ struct PlayerView: View {
                     }) {
                         VStack(spacing: 6) {
                             Text("\(minutes)")
-                                .font(.title2)
-                                .fontWeight(.bold)
+                                .font(.system(size: 24, weight: .bold, design: .rounded))
                             Text("min")
-                                .font(.caption)
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -213,8 +211,7 @@ struct PlayerView: View {
                     Image(systemName: "xmark.circle.fill")
                     Text("Cancel Timer")
                 }
-                .font(.subheadline)
-                .fontWeight(.semibold)
+                .font(.system(size: 16, weight: .semibold, design: .rounded))
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
@@ -242,12 +239,11 @@ struct PlayerView: View {
                     .font(.caption)
                     .foregroundColor(.orange)
                 Text("Listening Time: \(viewModel.timerSettings.formattedElapsedTime)")
-                    .font(.subheadline)
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
                     .foregroundColor(.secondary)
                 Spacer()
                 Text("5m limit")
-                    .font(.caption)
-                    .fontWeight(.semibold)
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
                     .foregroundColor(.orange)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
@@ -291,8 +287,7 @@ struct ActiveSoundCard: View {
                     .foregroundColor(.blue)
 
                 Text(activeSound.sound.name)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
 
                 Spacer()
 
