@@ -30,22 +30,41 @@ struct SleepMachineApp: App {
 }
 
 struct ContentView: View {
+    @EnvironmentObject var audioManager: AudioManager
+    @State private var selectedTab = 0
+
+    private var hasActiveSounds: Bool {
+        !audioManager.playbackState.activeSounds.isEmpty
+    }
+
     var body: some View {
-        TabView {
-            SoundLibraryView()
-                .tabItem {
-                    Label("Library", systemImage: "music.note.list")
-                }
+        VStack(spacing: 0) {
+            TabView(selection: $selectedTab) {
+                SoundLibraryView()
+                    .tabItem {
+                        Label("Library", systemImage: "music.note.list")
+                    }
+                    .tag(0)
 
-            PlayerView()
-                .tabItem {
-                    Label("Player", systemImage: "play.circle.fill")
-                }
+                PlayerView()
+                    .tabItem {
+                        Label("Player", systemImage: "play.circle.fill")
+                    }
+                    .tag(1)
 
-            SettingsView()
-                .tabItem {
-                    Label("Settings", systemImage: "gear")
-                }
+                SettingsView()
+                    .tabItem {
+                        Label("Settings", systemImage: "gear")
+                    }
+                    .tag(2)
+            }
+
+            // Mini-player appears above tab bar when sounds are playing
+            if hasActiveSounds {
+                MiniPlayerView(selectedTab: $selectedTab)
+                    .transition(AnyTransition.move(edge: .bottom))
+            }
         }
+        .animation(Animation.spring(response: 0.3), value: hasActiveSounds)
     }
 }

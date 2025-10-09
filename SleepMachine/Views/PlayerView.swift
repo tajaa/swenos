@@ -137,50 +137,125 @@ struct PlayerView: View {
     private var timerSection: some View {
         VStack(spacing: 16) {
             HStack {
-                Text("Listening Time")
+                Image(systemName: "moon.zzz.fill")
+                    .foregroundColor(.purple)
+                Text("Sleep Timer")
                     .font(.headline)
                 Spacer()
             }
 
-            if viewModel.isTimerActive {
-                activeTimerView
+            if viewModel.isSleepTimerActive {
+                activeSleepTimerView
             } else {
-                Text("Timer will start when you play a sound")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                sleepTimerPicker
+            }
+
+            // Listening time section (for premium limit tracking)
+            if viewModel.isTimerActive && !viewModel.isPremium {
+                listeningTimeLimitView
             }
         }
     }
 
-    private var activeTimerView: some View {
+    private var sleepTimerPicker: some View {
         VStack(spacing: 12) {
-            HStack {
-                Image(systemName: "clock")
-                    .foregroundColor(.blue)
-                Text(viewModel.timerSettings.formattedElapsedTime)
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-                Spacer()
+            Text("Stop playback after:")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
 
-                if !viewModel.isPremium {
-                    Text("5m limit")
-                        .font(.caption)
-                        .foregroundColor(.orange)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
+            HStack(spacing: 12) {
+                ForEach([1, 2, 3, 4, 5], id: \.self) { minutes in
+                    Button(action: {
+                        viewModel.setSleepTimer(minutes: minutes)
+                    }) {
+                        VStack(spacing: 4) {
+                            Text("\(minutes)")
+                                .font(.title2)
+                                .fontWeight(.bold)
+                            Text("min")
+                                .font(.caption)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
                         .background(
-                            Capsule()
-                                .fill(Color.orange.opacity(0.2))
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.purple.opacity(0.15))
                         )
+                        .foregroundColor(.purple)
+                    }
                 }
             }
-            .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.blue.opacity(0.1))
-            )
         }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.systemGray6))
+        )
+    }
+
+    private var activeSleepTimerView: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Image(systemName: "moon.zzz.fill")
+                    .foregroundColor(.purple)
+                Text(viewModel.sleepTimerRemaining)
+                    .font(.system(size: 48, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(.purple)
+                Spacer()
+            }
+
+            Button(action: {
+                viewModel.cancelSleepTimer()
+            }) {
+                HStack {
+                    Image(systemName: "xmark.circle.fill")
+                    Text("Cancel Timer")
+                }
+                .font(.subheadline)
+                .fontWeight(.medium)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.red)
+                )
+            }
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.purple.opacity(0.1))
+        )
+    }
+
+    private var listeningTimeLimitView: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Image(systemName: "clock")
+                    .font(.caption)
+                    .foregroundColor(.orange)
+                Text("Listening Time: \(viewModel.timerSettings.formattedElapsedTime)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text("5m limit")
+                    .font(.caption)
+                    .foregroundColor(.orange)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule()
+                            .fill(Color.orange.opacity(0.2))
+                    )
+            }
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.orange.opacity(0.1))
+        )
     }
 }
 

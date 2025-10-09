@@ -15,6 +15,7 @@ class AudioManager: NSObject, ObservableObject {
     private var audioFiles: [UUID: AVAudioFile] = [:]
 
     private var timerCancellable: AnyCancellable?
+    private var sleepTimerCancellable: AnyCancellable?
     private var fadeOutTask: Task<Void, Never>?
 
     private override init() {
@@ -194,6 +195,70 @@ class AudioManager: NSObject, ObservableObject {
     private func handleTimeLimitReached() {
         stopAll()
         shouldShowPremiumUpsell = true
+    }
+
+    // MARK: - Sleep Timer
+
+    func setSleepTimer(minutes: Int) {
+        playbackState.timerSettings.setSleepTimer(minutes: minutes)
+        startSleepTimer()
+    }
+
+    func cancelSleepTimer() {
+        playbackState.timerSettings.cancelSleepTimer()
+        sleepTimerCancellable?.cancel()
+        sleepTimerCancellable = nil
+    }
+
+    private func startSleepTimer() {
+        // Cancel existing sleep timer if any
+        sleepTimerCancellable?.cancel()
+
+        // Check sleep timer every second
+        sleepTimerCancellable = Timer.publish(every: 1.0, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in
+                guard let self = self else { return }
+
+                if self.playbackState.timerSettings.hasSleepTimerExpired {
+                    Task { @MainActor in
+                        self.handleSleepTimerExpired()
+                    }
+                }
+            }
+    }
+
+    private func handleSleepTimerExpired() {
+        // Cancel the timer first
+        sleepTimerCancellable?.cancel()
+        sleepTimerCancellable = nil
+        playbackState.timerSettings.cancelSleepTimer()
+
+        // Fade out and stop
+        fadeOutAndStop()
+    }
+
+    private func fadeOutAndStop() {
+        fadeOutTask?.cancel()
+        fadeOutTask = Task { @MainActor in
+            let fadeSteps = 20
+            let stepDuration = 0.05 // 50ms per step
+            let originalVolume = playbackState.masterVolume
+
+            for step in 0..<fadeSteps {
+                let progress = Float(step) / Float(fadeSteps)
+                let newVolume = originalVolume * (1.0 - progress)
+                updateMasterVolume(newVolume)
+
+                try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
+            }
+
+            // Stop all sounds
+            stopAll()
+
+            // Restore original volume
+            playbackState.masterVolume = originalVolume
+        }
     }
 
     // MARK: - Private Methods

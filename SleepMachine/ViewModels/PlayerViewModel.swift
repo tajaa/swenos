@@ -68,4 +68,22 @@ class PlayerViewModel: ObservableObject {
     func stopTimer() {
         audioManager.stopTimer()
     }
+
+    // MARK: - Sleep Timer controls
+
+    var isSleepTimerActive: Bool {
+        audioManager.playbackState.timerSettings.isSleepTimerActive
+    }
+
+    var sleepTimerRemaining: String {
+        audioManager.playbackState.timerSettings.formattedSleepTimerRemaining
+    }
+
+    func setSleepTimer(minutes: Int) {
+        audioManager.setSleepTimer(minutes: minutes)
+    }
+
+    func cancelSleepTimer() {
+        audioManager.cancelSleepTimer()
+    }
 }
