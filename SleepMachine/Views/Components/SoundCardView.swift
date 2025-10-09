@@ -14,7 +14,7 @@ struct SoundCardView: View {
                 // Icon and premium badge
                 ZStack(alignment: .topTrailing) {
                     Circle()
-                        .fill(isPlaying ? Color.blue.opacity(0.2) : Color.gray.opacity(0.1))
+                        .fill(isPlaying ? Color.blue.opacity(0.15) : Material.ultraThinMaterial)
                         .frame(width: 80, height: 80)
                         .overlay(
                             Image(systemName: sound.category.icon)
@@ -48,16 +48,15 @@ struct SoundCardView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(18)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(.systemBackground))
-                    .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(Material.regularMaterial)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(isPlaying ? Color.blue : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 18)
+                    .stroke(isPlaying ? Color.blue : Color.clear, lineWidth: 2.5)
             )
         }
         .buttonStyle(.plain)

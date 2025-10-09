@@ -6,37 +6,38 @@ struct VolumeControlView: View {
     let icon: String
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             HStack {
                 Image(systemName: icon)
                     .font(.caption)
                     .foregroundColor(.secondary)
                 Text(title)
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
                 Spacer()
                 Text("\(Int(volume * 100))%")
-                    .font(.caption)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
                     .foregroundColor(.secondary)
             }
 
             HStack(spacing: 12) {
                 Image(systemName: "speaker.fill")
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(.secondary)
 
                 Slider(value: $volume, in: 0...1)
                     .tint(.blue)
 
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.caption)
-                    .foregroundColor(.gray)
+                    .foregroundColor(.secondary)
             }
         }
-        .padding()
+        .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6))
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Material.thinMaterial)
         )
     }
 }
@@ -48,19 +49,20 @@ struct CompactVolumeControl: View {
         HStack(spacing: 12) {
             Image(systemName: "speaker.fill")
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(.secondary)
 
             Slider(value: $volume, in: 0...1)
                 .tint(.blue)
 
             Image(systemName: "speaker.wave.3.fill")
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(.secondary)
 
             Text("\(Int(volume * 100))%")
                 .font(.caption)
+                .fontWeight(.medium)
                 .foregroundColor(.secondary)
-                .frame(width: 40)
+                .frame(width: 42)
         }
     }
 }

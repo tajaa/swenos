@@ -24,22 +24,20 @@ struct MiniPlayerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Divider()
-
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 // Sound info - tap to go to Player tab
                 Button(action: {
                     selectedTab = 1 // Switch to Player tab
                 }) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         Image(systemName: activeSounds.first?.sound.category.icon ?? "music.note")
                             .font(.title3)
                             .foregroundColor(.blue)
 
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(displayText)
                                 .font(.subheadline)
-                                .fontWeight(.medium)
+                                .fontWeight(.semibold)
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
 
@@ -64,7 +62,7 @@ struct MiniPlayerView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "speaker.fill")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.secondary)
 
                     Slider(
                         value: Binding(
@@ -78,7 +76,7 @@ struct MiniPlayerView: View {
 
                     Image(systemName: "speaker.wave.2.fill")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.secondary)
                 }
 
                 // Play/Pause button
@@ -105,12 +103,9 @@ struct MiniPlayerView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal)
-            .padding(.vertical, 10)
-            .background(
-                Color(.systemBackground)
-                    .shadow(color: Color.black.opacity(0.1), radius: 5, y: -2)
-            )
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(Material.regularMaterial)
         }
     }
 }

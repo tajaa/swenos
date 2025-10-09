@@ -158,17 +158,17 @@ struct PlayerView: View {
     }
 
     private var sleepTimerPicker: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 16) {
             Text("Stop playback after:")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 ForEach([1, 2, 3, 4, 5], id: \.self) { minutes in
                     Button(action: {
                         viewModel.setSleepTimer(minutes: minutes)
                     }) {
-                        VStack(spacing: 4) {
+                        VStack(spacing: 6) {
                             Text("\(minutes)")
                                 .font(.title2)
                                 .fontWeight(.bold)
@@ -176,9 +176,9 @@ struct PlayerView: View {
                                 .font(.caption)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 14)
                         .background(
-                            RoundedRectangle(cornerRadius: 12)
+                            RoundedRectangle(cornerRadius: 14)
                                 .fill(Color.purple.opacity(0.15))
                         )
                         .foregroundColor(.purple)
@@ -186,20 +186,21 @@ struct PlayerView: View {
                 }
             }
         }
-        .padding()
+        .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6))
+            RoundedRectangle(cornerRadius: 18)
+                .fill(Material.thinMaterial)
         )
     }
 
     private var activeSleepTimerView: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 16) {
             HStack {
                 Image(systemName: "moon.zzz.fill")
+                    .font(.title3)
                     .foregroundColor(.purple)
                 Text(viewModel.sleepTimerRemaining)
-                    .font(.system(size: 48, weight: .bold, design: .rounded))
+                    .font(.system(size: 52, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(.purple)
                 Spacer()
@@ -208,25 +209,29 @@ struct PlayerView: View {
             Button(action: {
                 viewModel.cancelSleepTimer()
             }) {
-                HStack {
+                HStack(spacing: 8) {
                     Image(systemName: "xmark.circle.fill")
                     Text("Cancel Timer")
                 }
                 .font(.subheadline)
-                .fontWeight(.medium)
+                .fontWeight(.semibold)
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
-                .padding()
+                .padding(.vertical, 14)
                 .background(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: 14)
                         .fill(Color.red)
                 )
             }
         }
-        .padding()
+        .padding(20)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 18)
                 .fill(Color.purple.opacity(0.1))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(Material.ultraThinMaterial)
+                )
         )
     }
 
@@ -237,24 +242,29 @@ struct PlayerView: View {
                     .font(.caption)
                     .foregroundColor(.orange)
                 Text("Listening Time: \(viewModel.timerSettings.formattedElapsedTime)")
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
                 Spacer()
                 Text("5m limit")
                     .font(.caption)
+                    .fontWeight(.semibold)
                     .foregroundColor(.orange)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
                     .background(
                         Capsule()
                             .fill(Color.orange.opacity(0.2))
                     )
             }
         }
-        .padding()
+        .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.orange.opacity(0.1))
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color.orange.opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Material.ultraThinMaterial)
+                )
         )
     }
 }
@@ -274,20 +284,22 @@ struct ActiveSoundCard: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
             HStack {
                 Image(systemName: activeSound.sound.category.icon)
+                    .font(.title3)
                     .foregroundColor(.blue)
 
                 Text(activeSound.sound.name)
                     .font(.subheadline)
-                    .fontWeight(.medium)
+                    .fontWeight(.semibold)
 
                 Spacer()
 
                 Button(action: onRemove) {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.gray)
+                        .font(.title3)
+                        .foregroundColor(.secondary)
                 }
             }
 
@@ -299,10 +311,10 @@ struct ActiveSoundCard: View {
                 }
             ))
         }
-        .padding()
+        .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6))
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Material.regularMaterial)
         )
     }
 }

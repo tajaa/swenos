@@ -72,9 +72,10 @@ struct SoundLibraryView: View {
     }
 
     private var searchBar: some View {
-        HStack {
+        HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .foregroundColor(.gray)
+                .foregroundColor(.secondary)
+                .font(.body)
 
             TextField("Search sounds...", text: $viewModel.searchText)
                 .textFieldStyle(.plain)
@@ -84,14 +85,15 @@ struct SoundLibraryView: View {
                     viewModel.searchText = ""
                 }) {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.gray)
+                        .foregroundColor(.secondary)
                 }
             }
         }
-        .padding()
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6))
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Material.ultraThinMaterial)
         )
         .padding(.horizontal)
     }
@@ -139,12 +141,13 @@ struct CategoryChip: View {
                     .font(.caption)
                 Text(title)
                     .font(.subheadline)
+                    .fontWeight(isSelected ? .semibold : .regular)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .padding(.vertical, 10)
             .background(
                 Capsule()
-                    .fill(isSelected ? Color.blue : Color(.systemGray6))
+                    .fill(isSelected ? Color.blue : Material.thinMaterial)
             )
             .foregroundColor(isSelected ? .white : .primary)
         }
