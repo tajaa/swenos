@@ -188,6 +188,7 @@ struct PlayerView: View {
         .background(
             RoundedRectangle(cornerRadius: 18)
                 .fill(Material.thinMaterial)
+                .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 2)
         )
     }
 
@@ -218,6 +219,7 @@ struct PlayerView: View {
                 .background(
                     RoundedRectangle(cornerRadius: 14)
                         .fill(Color.red)
+                        .shadow(color: Color.red.opacity(0.3), radius: 4, x: 0, y: 2)
                 )
             }
         }
@@ -229,6 +231,7 @@ struct PlayerView: View {
                     RoundedRectangle(cornerRadius: 18)
                         .fill(Material.ultraThinMaterial)
                 )
+                .shadow(color: Color.purple.opacity(0.15), radius: 6, x: 0, y: 2)
         )
     }
 
@@ -261,6 +264,7 @@ struct PlayerView: View {
                     RoundedRectangle(cornerRadius: 16)
                         .fill(Material.ultraThinMaterial)
                 )
+                .shadow(color: Color.orange.opacity(0.1), radius: 4, x: 0, y: 1)
         )
     }
 }
@@ -310,6 +314,7 @@ struct ActiveSoundCard: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Material.regularMaterial)
+                .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
         )
     }
 }

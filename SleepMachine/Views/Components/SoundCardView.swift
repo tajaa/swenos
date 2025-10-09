@@ -52,6 +52,7 @@ struct SoundCardView: View {
             .background(
                 RoundedRectangle(cornerRadius: 18)
                     .fill(Material.regularMaterial)
+                    .shadow(color: Color.black.opacity(0.12), radius: 6, x: 0, y: 2)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 18)

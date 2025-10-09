@@ -94,6 +94,7 @@ struct SoundLibraryView: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(Material.ultraThinMaterial)
+                .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 1)
         )
         .padding(.horizontal)
     }
@@ -147,6 +148,7 @@ struct CategoryChip: View {
             .background(
                 Capsule()
                     .fill(isSelected ? AnyShapeStyle(Color.blue) : AnyShapeStyle(Material.thinMaterial))
+                    .shadow(color: Color.black.opacity(isSelected ? 0.15 : 0.06), radius: isSelected ? 3 : 2, x: 0, y: 1)
             )
             .foregroundColor(isSelected ? .white : .primary)
         }
