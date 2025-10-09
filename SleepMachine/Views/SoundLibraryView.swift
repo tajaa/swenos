@@ -147,7 +147,7 @@ struct CategoryChip: View {
             .padding(.vertical, 10)
             .background(
                 Capsule()
-                    .fill(isSelected ? Color.blue : Material.thinMaterial)
+                    .fill(isSelected ? AnyShapeStyle(Color.blue) : AnyShapeStyle(Material.thinMaterial))
             )
             .foregroundColor(isSelected ? .white : .primary)
         }
