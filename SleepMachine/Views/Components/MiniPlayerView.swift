@@ -104,10 +104,8 @@ struct MiniPlayerView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(
-                Material.regularMaterial
-                    .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: -2)
-            )
+            .background(Material.regularMaterial)
+            .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: -2)
         }
     }
 }
