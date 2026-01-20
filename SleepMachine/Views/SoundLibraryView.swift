@@ -6,44 +6,58 @@ struct SoundLibraryView: View {
     @EnvironmentObject var premiumManager: PremiumManager
 
     let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible())
+        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16)
     ]
 
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 20) {
-                    // Progressive Noise Card
-                    ProgressiveNoiseCard()
-                        .padding(.horizontal)
+            ZStack {
+                // Background
+                LinearGradient(
+                    colors: [
+                        Color.blue.opacity(0.05),
+                        Color.purple.opacity(0.05)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
 
-                    // Search bar
-                    searchBar
+                ScrollView {
+                    VStack(spacing: 24) {
+                        // Progressive Noise Card
+                        ProgressiveNoiseCard()
+                            .padding(.horizontal)
 
-                    // Category filter
-                    categoryFilter
+                        // Search bar
+                        searchBar
 
-                    // Sound grid
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(viewModel.filteredSounds) { sound in
-                            SoundCardView(
-                                sound: sound,
-                                isFavorite: viewModel.isFavorite(sound),
-                                isPremium: premiumManager.isPremium,
-                                isPlaying: audioManager.playbackState.activeSounds.contains(where: { $0.sound.id == sound.id }),
-                                onTap: {
-                                    viewModel.playSound(sound)
-                                },
-                                onFavoriteToggle: {
-                                    viewModel.toggleFavorite(sound)
-                                }
-                            )
+                        // Category filter
+                        categoryFilter
+
+                        // Sound grid
+                        LazyVGrid(columns: columns, spacing: 16) {
+                            ForEach(viewModel.filteredSounds) { sound in
+                                SoundCardView(
+                                    sound: sound,
+                                    isFavorite: viewModel.isFavorite(sound),
+                                    isPremium: premiumManager.isPremium,
+                                    isPlaying: audioManager.playbackState.activeSounds.contains(where: { $0.sound.id == sound.id }),
+                                    onTap: {
+                                        viewModel.playSound(sound)
+                                    },
+                                    onFavoriteToggle: {
+                                        viewModel.toggleFavorite(sound)
+                                    }
+                                )
+                            }
                         }
+                        .padding(.horizontal)
+                        .padding(.bottom, 100) // Space for MiniPlayer
                     }
-                    .padding(.horizontal)
+                    .padding(.top)
                 }
-                .padding(.top)
             }
             .navigationTitle("Sleep Sounds")
             .navigationBarTitleDisplayMode(.large)
@@ -53,17 +67,24 @@ struct SoundLibraryView: View {
                         Button(action: {
                             viewModel.showPremiumUpsell = true
                         }) {
-                            HStack(spacing: 4) {
+                            HStack(spacing: 6) {
                                 Image(systemName: "crown.fill")
                                 Text("Premium")
                             }
                             .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(.yellow)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
                             .background(
                                 Capsule()
-                                    .fill(Color.yellow.opacity(0.2))
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [.yellow, .orange],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .shadow(color: .orange.opacity(0.4), radius: 6, x: 0, y: 3)
                             )
                         }
                     }
@@ -76,13 +97,13 @@ struct SoundLibraryView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
                 .foregroundColor(.secondary)
-                .font(.body)
+                .font(.system(size: 18, weight: .semibold))
 
             TextField("Search sounds...", text: $viewModel.searchText)
-                .textFieldStyle(.plain)
+                .font(.system(size: 16, design: .rounded))
 
             if !viewModel.searchText.isEmpty {
                 Button(action: {
@@ -94,11 +115,11 @@ struct SoundLibraryView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Material.ultraThinMaterial)
-                .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 1)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
         )
         .padding(.horizontal)
     }
@@ -129,6 +150,7 @@ struct SoundLibraryView: View {
                 }
             }
             .padding(.horizontal)
+            .padding(.vertical, 8) // Space for shadows
         }
     }
 }
@@ -141,20 +163,43 @@ struct CategoryChip: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 13, design: .rounded))
+                    .font(.system(size: 14))
                 Text(title)
-                    .font(.system(size: 15, weight: isSelected ? .semibold : .medium, design: .rounded))
+                    .font(.system(size: 15, weight: isSelected ? .bold : .medium, design: .rounded))
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
             .background(
-                Capsule()
-                    .fill(isSelected ? AnyShapeStyle(Color.blue) : AnyShapeStyle(Material.thinMaterial))
-                    .shadow(color: Color.black.opacity(isSelected ? 0.15 : 0.06), radius: isSelected ? 3 : 2, x: 0, y: 1)
+                Group {
+                    if isSelected {
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [.blue, .indigo],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .shadow(color: .blue.opacity(0.4), radius: 8, x: 0, y: 4)
+                    } else {
+                        Capsule()
+                            .fill(.ultraThinMaterial)
+                            .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
+                    }
+                }
             )
             .foregroundColor(isSelected ? .white : .primary)
         }
+        .buttonStyle(ScaleButtonStyle())
+    }
+}
+
+fileprivate struct ScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }

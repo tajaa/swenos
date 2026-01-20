@@ -6,38 +6,31 @@ struct VolumeControlView: View {
     let icon: String
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             HStack {
-                Image(systemName: icon)
-                    .font(.system(size: 12, design: .rounded))
-                    .foregroundColor(.secondary)
-                Text(title)
-                    .font(.system(size: 15, weight: .medium, design: .rounded))
-                    .foregroundColor(.secondary)
+                Label {
+                    Text(title)
+                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                } icon: {
+                    Image(systemName: icon)
+                }
+                .foregroundColor(.primary)
+                
                 Spacer()
+                
                 Text("\(Int(volume * 100))%")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(.secondary)
+                    .monospacedDigit()
             }
 
-            HStack(spacing: 12) {
-                Image(systemName: "speaker.fill")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-
-                Slider(value: $volume, in: 0...1)
-                    .tint(.blue)
-
-                Image(systemName: "speaker.wave.3.fill")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
+            CustomVolumeSlider(value: $volume)
+                .frame(height: 28)
         }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Material.thinMaterial)
-        )
+        .padding(20)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
     }
 }
 
@@ -45,22 +38,55 @@ struct CompactVolumeControl: View {
     @Binding var volume: Float
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 16) {
             Image(systemName: "speaker.fill")
-                .font(.caption)
+                .font(.caption2)
                 .foregroundColor(.secondary)
 
-            Slider(value: $volume, in: 0...1)
-                .tint(.blue)
+            CustomVolumeSlider(value: $volume)
+                .frame(height: 24)
 
             Image(systemName: "speaker.wave.3.fill")
-                .font(.caption)
+                .font(.caption2)
                 .foregroundColor(.secondary)
+        }
+    }
+}
 
-            Text("\(Int(volume * 100))%")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundColor(.secondary)
-                .frame(width: 42)
+// MARK: - Custom Thick Slider
+struct CustomVolumeSlider: View {
+    @Binding var value: Float
+    
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                // Background Track
+                Capsule()
+                    .fill(Color.secondary.opacity(0.15))
+                    .frame(height: geometry.size.height)
+                
+                // Active Fill
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [.blue, .purple],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: max(geometry.size.height, CGFloat(value) * geometry.size.width), height: geometry.size.height)
+                    .animation(.interactiveSpring(response: 0.3, dampingFraction: 0.7), value: value)
+                
+                // Touch/Drag Area
+                // We don't render a knob, the whole bar is the touch target
+            }
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        let percentage = Float(gesture.location.x / geometry.size.width)
+                        self.value = min(max(percentage, 0), 1)
+                    }
+            )
         }
     }
 }

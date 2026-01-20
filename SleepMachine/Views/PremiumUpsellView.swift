@@ -11,31 +11,63 @@ struct PremiumUpsellView: View {
 
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 30) {
-                    // Header
-                    header
+            ZStack {
+                // Background Gradient
+                LinearGradient(
+                    colors: [
+                        Color.indigo.opacity(0.15),
+                        Color.purple.opacity(0.1),
+                        Color.blue.opacity(0.05)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
 
-                    // Features
-                    features
+                ScrollView {
+                    VStack(spacing: 32) {
+                        // Header
+                        header
+                            .padding(.top, 20)
 
-                    // Purchase button
-                    purchaseButton
+                        // Features
+                        features
 
-                    // Restore button
-                    restoreButton
-
-                    // Footer
-                    footer
+                        Spacer(minLength: 40)
+                    }
+                    .padding(24)
                 }
-                .padding()
+                
+                // Bottom Fixed Action Area
+                VStack(spacing: 0) {
+                    Spacer()
+                    
+                    VStack(spacing: 16) {
+                        purchaseButton
+                        
+                        restoreButton
+                        
+                        Text("One-time purchase • No subscription")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(24)
+                    .background(.ultraThinMaterial)
+                    .cornerRadius(32, corners: [.topLeft, .topRight])
+                    .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: -5)
+                }
+                .ignoresSafeArea(edges: .bottom)
             }
-            .navigationTitle("Unlock Premium")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Close") {
+                    Button {
                         dismiss()
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title3)
+                            .foregroundColor(.secondary)
+                            .symbolRenderingMode(.hierarchical)
                     }
                 }
             }
@@ -48,19 +80,34 @@ struct PremiumUpsellView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "crown.fill")
-                .font(.system(size: 60))
-                .foregroundColor(.yellow)
+        VStack(spacing: 20) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [.yellow, .orange],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 100, height: 100)
+                    .shadow(color: .orange.opacity(0.5), radius: 20, x: 0, y: 10)
+                
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 50))
+                    .foregroundColor(.white)
+            }
 
-            Text("Upgrade to Premium")
-                .font(.title)
-                .fontWeight(.bold)
+            VStack(spacing: 8) {
+                Text("Unlock Premium")
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .multilineTextAlignment(.center)
 
-            Text("Unlock all features for a one-time payment")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+                Text("Experience the ultimate sleep machine")
+                    .font(.system(size: 17, weight: .medium, design: .rounded))
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
         }
     }
 
@@ -68,38 +115,37 @@ struct PremiumUpsellView: View {
         VStack(spacing: 16) {
             FeatureRow(
                 icon: "music.note.list",
+                color: .blue,
                 title: "20+ Premium Sounds",
-                description: "Access our complete library of premium sounds"
-            )
-
-            FeatureRow(
-                icon: "waveform.path",
-                title: "Mix Multiple Sounds",
-                description: "Combine sounds to create your perfect ambience"
-            )
-
-            FeatureRow(
-                icon: "timer",
-                title: "Extended Sleep Timer",
-                description: "Set timers up to 12 hours"
+                description: "Unlock the complete high-fidelity library"
             )
 
             FeatureRow(
                 icon: "waveform.path.ecg",
-                title: "Fade In/Out Controls",
-                description: "Smooth transitions for better sleep"
+                color: .purple,
+                title: "Smart Mixing",
+                description: "Layer unlimited sounds for your perfect mix"
             )
 
             FeatureRow(
-                icon: "icloud",
+                icon: "moon.stars.fill",
+                color: .indigo,
+                title: "Progressive Sleep",
+                description: "8-hour smart cycle for deep rest"
+            )
+            
+            FeatureRow(
+                icon: "clock.arrow.circlepath",
+                color: .orange,
+                title: "Extended Timers",
+                description: "Set timers up to 12 hours"
+            )
+
+            FeatureRow(
+                icon: "icloud.fill",
+                color: .cyan,
                 title: "iCloud Sync",
-                description: "Sync your preferences across devices"
-            )
-
-            FeatureRow(
-                icon: "infinity",
-                title: "Lifetime Access",
-                description: "Pay once, use forever"
+                description: "Your settings on all devices"
             )
         }
     }
@@ -114,15 +160,23 @@ struct PremiumUpsellView: View {
                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 } else {
                     Text("Unlock Premium for \(storeKitManager.formattedPrice)")
-                        .fontWeight(.semibold)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding()
-            .background(Color.blue)
+            .padding(.vertical, 18)
+            .background(
+                LinearGradient(
+                    colors: [.blue, .indigo],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
             .foregroundColor(.white)
-            .cornerRadius(12)
+            .clipShape(Capsule())
+            .shadow(color: .blue.opacity(0.4), radius: 10, x: 0, y: 5)
         }
+        .buttonStyle(ScaleButtonStyle())
         .disabled(isPurchasing)
     }
 
@@ -131,24 +185,10 @@ struct PremiumUpsellView: View {
             restore()
         }) {
             Text("Restore Purchases")
-                .font(.subheadline)
-                .foregroundColor(.blue)
+                .font(.system(size: 15, weight: .medium, design: .rounded))
+                .foregroundColor(.secondary)
         }
         .disabled(isPurchasing)
-    }
-
-    private var footer: some View {
-        VStack(spacing: 8) {
-            Text("One-time purchase • No subscription • No ads")
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-
-            Text("Your purchase supports ongoing development")
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
     }
 
     // MARK: - Actions
@@ -188,35 +228,62 @@ struct PremiumUpsellView: View {
 
 struct FeatureRow: View {
     let icon: String
+    let color: Color
     let title: String
     let description: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: icon)
-                .font(.system(size: 24))
-                .foregroundColor(.blue)
-                .frame(width: 30)
+        HStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .fill(color.opacity(0.1))
+                    .frame(width: 48, height: 48)
+                
+                Image(systemName: icon)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundColor(color)
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundColor(.primary)
 
                 Text(description)
-                    .font(.caption)
+                    .font(.system(size: 14, weight: .medium, design: .rounded))
                     .foregroundColor(.secondary)
+                    .lineLimit(2)
             }
-
+            
             Spacer()
-
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundColor(.green)
         }
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6))
-        )
+        .padding(16)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+// Helper for rounded corners on specific edges
+extension View {
+    func cornerRadius(_ radius: CGFloat, corners: UIRectCorner) -> some View {
+        clipShape( RoundedCorner(radius: radius, corners: corners) )
+    }
+}
+
+struct RoundedCorner: Shape {
+    var radius: CGFloat = .infinity
+    var corners: UIRectCorner = .allCorners
+
+    func path(in rect: CGRect) -> Path {
+        let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: radius, height: radius))
+        return Path(path.cgPath)
+    }
+}
+
+fileprivate struct ScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }

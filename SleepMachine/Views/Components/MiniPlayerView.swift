@@ -17,116 +17,111 @@ struct MiniPlayerView: View {
     }
 
     private var displayText: String {
-        // Show progressive mode status
         if isProgressiveMode {
             if let currentPhase = audioManager.playbackState.progressiveNoiseSettings.currentPhase {
-                return "Progressive: \(currentPhase.sound.name)"
+                return currentPhase.sound.name
             }
             return "Progressive Sleep"
         }
 
         if activeSounds.isEmpty {
-            return "No sounds playing"
+            return "Not Playing"
         } else if activeSounds.count == 1 {
             return activeSounds[0].sound.name
         } else {
-            return "\(activeSounds.count) sounds playing"
+            return "Mix (\(activeSounds.count))"
         }
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                // Sound info - tap to go to Player tab
-                Button(action: {
-                    selectedTab = 1 // Switch to Player tab
-                }) {
-                    HStack(spacing: 10) {
-                        Image(systemName: isProgressiveMode ? "moon.stars.fill" : (activeSounds.first?.sound.category.icon ?? "music.note"))
-                            .font(.title3)
-                            .foregroundColor(isProgressiveMode ? .indigo : .blue)
+        Button(action: {
+            selectedTab = 1
+        }) {
+            HStack(spacing: 16) {
+                // Icon
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: isProgressiveMode ? [.indigo, .purple] : [.blue, .cyan],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 48, height: 48)
 
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(displayText)
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
-                                .foregroundColor(.primary)
-                                .lineLimit(1)
+                    Image(systemName: isProgressiveMode ? "moon.stars.fill" : (activeSounds.first?.sound.category.icon ?? "music.note"))
+                        .font(.system(size: 20))
+                        .foregroundColor(.white)
+                        .symbolEffect(.bounce, value: isPlaying)
+                }
+                .shadow(color: (isProgressiveMode ? Color.indigo : Color.blue).opacity(0.3), radius: 8, x: 0, y: 4)
 
-                            if isProgressiveMode {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "clock")
-                                        .font(.system(size: 10, design: .rounded))
-                                    Text(audioManager.playbackState.progressiveNoiseSettings.formattedRemainingTime)
-                                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                                        .monospacedDigit()
-                                }
-                                .foregroundColor(.secondary)
-                            } else if audioManager.playbackState.timerSettings.isSleepTimerActive {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "moon.zzz.fill")
-                                        .font(.system(size: 10, design: .rounded))
-                                    Text(audioManager.playbackState.timerSettings.formattedSleepTimerRemaining)
-                                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                                        .monospacedDigit()
-                                }
-                                .foregroundColor(.secondary)
-                            }
+                // Text Info
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(displayText)
+                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+
+                    Group {
+                        if isProgressiveMode {
+                            Text(audioManager.playbackState.progressiveNoiseSettings.formattedRemainingTime)
+                        } else if !activeSounds.isEmpty {
+                             Text(isPlaying ? "Playing" : "Paused")
+                        } else {
+                            Text("Select a sound")
                         }
-
-                        Spacer()
                     }
-                }
-                .buttonStyle(.plain)
-
-                // Volume control
-                HStack(spacing: 8) {
-                    Image(systemName: "speaker.fill")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    Slider(
-                        value: Binding(
-                            get: { audioManager.playbackState.masterVolume },
-                            set: { audioManager.updateMasterVolume($0) }
-                        ),
-                        in: 0...1
-                    )
-                    .frame(width: 80)
-                    .tint(.blue)
-
-                    Image(systemName: "speaker.wave.2.fill")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundColor(.secondary)
                 }
 
-                // Play/Pause button
-                Button(action: {
-                    if isPlaying {
-                        audioManager.pause()
-                    } else {
-                        audioManager.resume()
+                Spacer()
+
+                // Controls
+                HStack(spacing: 16) {
+                    Button(action: {
+                        if isPlaying {
+                            audioManager.pause()
+                        } else {
+                            audioManager.resume()
+                        }
+                    }) {
+                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                            .font(.title2)
+                            .foregroundColor(.primary)
+                            .contentTransition(.symbolEffect(.replace))
                     }
-                }) {
-                    Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.title2)
-                        .foregroundColor(.blue)
-                }
-                .buttonStyle(.plain)
+                    .buttonStyle(.plain)
 
-                // Stop button
-                Button(action: {
-                    audioManager.stopAll()
-                }) {
-                    Image(systemName: "stop.circle.fill")
-                        .font(.title3)
-                        .foregroundColor(.red)
+                    Button(action: {
+                        audioManager.stopAll()
+                    }) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .padding(.leading, 12)
+            .padding(.trailing, 20)
+            .padding(.vertical, 12)
+            .background(.ultraThinMaterial)
+            .clipShape(Capsule())
+            .shadow(color: Color.black.opacity(0.15), radius: 20, x: 0, y: 10)
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(Material.regularMaterial)
-            .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: -2)
+            .padding(.bottom, 8) // Lift up from the tab bar slightly
         }
+        .buttonStyle(ScaleButtonStyle())
+    }
+}
+
+fileprivate struct ScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
