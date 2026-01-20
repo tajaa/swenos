@@ -14,6 +14,10 @@ struct SoundLibraryView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 20) {
+                    // Progressive Noise Card
+                    ProgressiveNoiseCard()
+                        .padding(.horizontal)
+
                     // Search bar
                     searchBar
 

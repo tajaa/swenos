@@ -23,9 +23,14 @@ struct PlaybackState {
     var activeSounds: [ActiveSound] = []
     var masterVolume: Float = 0.7
     var timerSettings: TimerSettings = TimerSettings()
+    var progressiveNoiseSettings: ProgressiveNoiseSettings = ProgressiveNoiseSettings()
 
     var isPlaying: Bool {
         status == .playing
+    }
+
+    var isProgressiveModeActive: Bool {
+        progressiveNoiseSettings.isEnabled || progressiveNoiseSettings.pausedElapsedTime > 0
     }
 
     var canMixSounds: Bool {

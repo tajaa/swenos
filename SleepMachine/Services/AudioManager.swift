@@ -18,6 +18,12 @@ class AudioManager: NSObject, ObservableObject {
     private var sleepTimerCancellable: AnyCancellable?
     private var fadeOutTask: Task<Void, Never>?
 
+    // Progressive noise properties
+    private var progressiveTimerCancellable: AnyCancellable?
+    private var crossfadeTask: Task<Void, Never>?
+    private var progressiveSoundIds: Set<UUID> = []
+    private var currentCrossfadePhaseIndex: Int?
+
     private override init() {
         super.init()
     }
@@ -110,6 +116,12 @@ class AudioManager: NSObject, ObservableObject {
 
     // Pause playback
     func pause() {
+        // Handle progressive mode separately
+        if playbackState.isProgressiveModeActive {
+            pauseProgressiveNoise()
+            return
+        }
+
         for playerNode in playerNodes.values {
             playerNode.pause()
         }
@@ -119,6 +131,12 @@ class AudioManager: NSObject, ObservableObject {
 
     // Resume playback
     func resume() {
+        // Handle progressive mode separately
+        if playbackState.progressiveNoiseSettings.pausedElapsedTime > 0 {
+            resumeProgressiveNoise()
+            return
+        }
+
         for playerNode in playerNodes.values {
             playerNode.play()
         }
@@ -261,9 +279,219 @@ class AudioManager: NSObject, ObservableObject {
         }
     }
 
+    // MARK: - Progressive Noise Mode
+
+    func startProgressiveNoise() {
+        // Stop any existing playback
+        stopAll()
+
+        // Reset and start progressive settings
+        playbackState.progressiveNoiseSettings.stop()
+        playbackState.progressiveNoiseSettings.start()
+
+        // Play the first phase sound
+        if let firstPhase = playbackState.progressiveNoiseSettings.currentPhase {
+            playProgressiveSound(firstPhase.sound)
+        }
+
+        // Start the progressive timer
+        startProgressiveTimer()
+    }
+
+    func stopProgressiveNoise() {
+        // Cancel timers and tasks
+        progressiveTimerCancellable?.cancel()
+        progressiveTimerCancellable = nil
+        crossfadeTask?.cancel()
+        crossfadeTask = nil
+        currentCrossfadePhaseIndex = nil
+
+        // Stop progressive sounds
+        for soundId in progressiveSoundIds {
+            if let playerNode = playerNodes[soundId] {
+                playerNode.stop()
+                audioEngine.detach(playerNode)
+                playerNodes.removeValue(forKey: soundId)
+                audioFiles.removeValue(forKey: soundId)
+            }
+            playbackState.activeSounds.removeAll { $0.id == soundId }
+        }
+        progressiveSoundIds.removeAll()
+
+        // Reset progressive settings
+        playbackState.progressiveNoiseSettings.stop()
+
+        // Update playback status
+        if playbackState.activeSounds.isEmpty {
+            playbackState.status = .stopped
+            stopEngine()
+        }
+    }
+
+    func pauseProgressiveNoise() {
+        playbackState.progressiveNoiseSettings.pause()
+        progressiveTimerCancellable?.cancel()
+        progressiveTimerCancellable = nil
+
+        // Pause all progressive sounds
+        for soundId in progressiveSoundIds {
+            playerNodes[soundId]?.pause()
+        }
+        playbackState.status = .paused
+        audioEngine.pause()
+    }
+
+    func resumeProgressiveNoise() {
+        playbackState.progressiveNoiseSettings.resume()
+
+        // Resume all progressive sounds
+        for soundId in progressiveSoundIds {
+            playerNodes[soundId]?.play()
+        }
+        playbackState.status = .playing
+
+        do {
+            try audioEngine.start()
+        } catch {
+            print("❌ Failed to start audio engine: \(error)")
+        }
+
+        // Restart the progressive timer
+        startProgressiveTimer()
+    }
+
+    private func startProgressiveTimer() {
+        progressiveTimerCancellable?.cancel()
+
+        progressiveTimerCancellable = Timer.publish(every: 1.0, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in
+                guard let self = self else { return }
+                Task { @MainActor in
+                    self.updateProgressivePlayback()
+                }
+            }
+    }
+
+    private func updateProgressivePlayback() {
+        let settings = playbackState.progressiveNoiseSettings
+
+        // Check if complete
+        if settings.isComplete {
+            fadeOutAndStopProgressive()
+            return
+        }
+
+        // Check if we need to start a crossfade
+        if settings.isInCrossfade,
+           let currentPhaseIndex = settings.currentPhaseIndex,
+           currentCrossfadePhaseIndex != currentPhaseIndex {
+            // Start crossfade to next phase
+            currentCrossfadePhaseIndex = currentPhaseIndex
+            handleCrossfade()
+        }
+    }
+
+    private func handleCrossfade() {
+        crossfadeTask?.cancel()
+
+        guard let nextPhase = playbackState.progressiveNoiseSettings.nextPhase else { return }
+
+        crossfadeTask = Task { @MainActor in
+            // Play the next phase sound at volume 0
+            let nextSoundId = playProgressiveSound(nextPhase.sound, initialVolume: 0)
+            guard let nextSoundId = nextSoundId else { return }
+
+            // Get the current sound IDs (excluding the new one)
+            let outgoingSoundIds = progressiveSoundIds.subtracting([nextSoundId])
+
+            // Crossfade duration: 2 minutes = 120 seconds
+            let crossfadeDuration: TimeInterval = ProgressiveNoiseSettings.crossfadeDurationSeconds
+            let steps = 60
+            let stepDuration = crossfadeDuration / Double(steps)
+
+            for step in 0..<steps {
+                guard !Task.isCancelled else { return }
+
+                let progress = Double(step + 1) / Double(steps)
+
+                // Volume curves: cos for outgoing (1→0), sin for incoming (0→1)
+                let outgoingVolume = Float(cos(progress * .pi / 2))
+                let incomingVolume = Float(sin(progress * .pi / 2))
+
+                // Update outgoing sounds
+                for soundId in outgoingSoundIds {
+                    if let playerNode = playerNodes[soundId] {
+                        playerNode.volume = outgoingVolume * playbackState.masterVolume
+                    }
+                }
+
+                // Update incoming sound
+                if let playerNode = playerNodes[nextSoundId] {
+                    playerNode.volume = incomingVolume * playbackState.masterVolume
+                }
+
+                try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
+            }
+
+            // Crossfade complete - remove outgoing sounds
+            for soundId in outgoingSoundIds {
+                if let playerNode = playerNodes[soundId] {
+                    playerNode.stop()
+                    audioEngine.detach(playerNode)
+                    playerNodes.removeValue(forKey: soundId)
+                    audioFiles.removeValue(forKey: soundId)
+                }
+                playbackState.activeSounds.removeAll { $0.id == soundId }
+                progressiveSoundIds.remove(soundId)
+            }
+        }
+    }
+
+    @discardableResult
+    private func playProgressiveSound(_ sound: Sound, initialVolume: Float = 1.0) -> UUID? {
+        let activeSound = ActiveSound(sound: sound, volume: initialVolume)
+        playbackState.activeSounds.append(activeSound)
+        progressiveSoundIds.insert(activeSound.id)
+
+        setupAudioForSound(activeSound, initialVolume: initialVolume)
+        playbackState.status = .playing
+
+        return activeSound.id
+    }
+
+    private func fadeOutAndStopProgressive() {
+        crossfadeTask?.cancel()
+        crossfadeTask = Task { @MainActor in
+            // 3-second fade out
+            let fadeSteps = 30
+            let stepDuration = 0.1 // 100ms per step
+            let originalVolume = playbackState.masterVolume
+
+            for step in 0..<fadeSteps {
+                guard !Task.isCancelled else { return }
+
+                let progress = Float(step + 1) / Float(fadeSteps)
+                let newVolume = originalVolume * (1.0 - progress)
+
+                // Update only progressive sounds
+                for soundId in progressiveSoundIds {
+                    if let playerNode = playerNodes[soundId] {
+                        playerNode.volume = newVolume
+                    }
+                }
+
+                try? await Task.sleep(nanoseconds: UInt64(stepDuration * 1_000_000_000))
+            }
+
+            // Stop progressive mode
+            stopProgressiveNoise()
+        }
+    }
+
     // MARK: - Private Methods
 
-    private func setupAudioForSound(_ activeSound: ActiveSound) {
+    private func setupAudioForSound(_ activeSound: ActiveSound, initialVolume: Float? = nil) {
         let playerNode = AVAudioPlayerNode()
         audioEngine.attach(playerNode)
 
@@ -278,8 +506,9 @@ class AudioManager: NSObject, ObservableObject {
         // Connect player node to main mixer
         audioEngine.connect(playerNode, to: audioEngine.mainMixerNode, format: audioFile.processingFormat)
 
-        // Set volume
-        playerNode.volume = activeSound.volume * playbackState.masterVolume
+        // Set volume (use initialVolume if provided, otherwise use activeSound.volume)
+        let volume = initialVolume ?? activeSound.volume
+        playerNode.volume = volume * playbackState.masterVolume
 
         // Schedule buffer for looping
         scheduleLoopingBuffer(playerNode: playerNode, audioFile: audioFile)

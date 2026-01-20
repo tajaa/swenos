@@ -134,7 +134,7 @@ class PremiumManager: ObservableObject {
         switch feature {
         case .basicSounds:
             return true
-        case .premiumSounds, .soundMixing, .extendedTimer, .fadeControls:
+        case .premiumSounds, .soundMixing, .extendedTimer, .fadeControls, .progressiveNoise:
             return isPremium
         }
     }
@@ -146,4 +146,5 @@ enum PremiumFeature {
     case soundMixing
     case extendedTimer
     case fadeControls
+    case progressiveNoise
 }

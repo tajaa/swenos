@@ -12,7 +12,19 @@ struct MiniPlayerView: View {
         audioManager.playbackState.isPlaying
     }
 
+    private var isProgressiveMode: Bool {
+        audioManager.playbackState.isProgressiveModeActive
+    }
+
     private var displayText: String {
+        // Show progressive mode status
+        if isProgressiveMode {
+            if let currentPhase = audioManager.playbackState.progressiveNoiseSettings.currentPhase {
+                return "Progressive: \(currentPhase.sound.name)"
+            }
+            return "Progressive Sleep"
+        }
+
         if activeSounds.isEmpty {
             return "No sounds playing"
         } else if activeSounds.count == 1 {
@@ -30,9 +42,9 @@ struct MiniPlayerView: View {
                     selectedTab = 1 // Switch to Player tab
                 }) {
                     HStack(spacing: 10) {
-                        Image(systemName: activeSounds.first?.sound.category.icon ?? "music.note")
+                        Image(systemName: isProgressiveMode ? "moon.stars.fill" : (activeSounds.first?.sound.category.icon ?? "music.note"))
                             .font(.title3)
-                            .foregroundColor(.blue)
+                            .foregroundColor(isProgressiveMode ? .indigo : .blue)
 
                         VStack(alignment: .leading, spacing: 3) {
                             Text(displayText)
@@ -40,7 +52,16 @@ struct MiniPlayerView: View {
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
 
-                            if audioManager.playbackState.timerSettings.isSleepTimerActive {
+                            if isProgressiveMode {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "clock")
+                                        .font(.system(size: 10, design: .rounded))
+                                    Text(audioManager.playbackState.progressiveNoiseSettings.formattedRemainingTime)
+                                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                                        .monospacedDigit()
+                                }
+                                .foregroundColor(.secondary)
+                            } else if audioManager.playbackState.timerSettings.isSleepTimerActive {
                                 HStack(spacing: 4) {
                                     Image(systemName: "moon.zzz.fill")
                                         .font(.system(size: 10, design: .rounded))
